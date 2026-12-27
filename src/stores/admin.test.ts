@@ -60,7 +60,7 @@ describe('admin session', () => {
     expect(a.canEdit).toBe(true)
   })
 
-  it('refuses a wrong password, logs in with the right one and sends the session on writes only', async () => {
+  it('refuses a wrong password, logs in with the right one and sends the session on writes, not on public reads', async () => {
     const calls = mockFetch(api401unless('sess'))
     const a = useAdmin()
     await a.init()
@@ -71,7 +71,7 @@ describe('admin session', () => {
     expect(a.username).toBe('joao')
     expect(JSON.parse(sessionStorage.getItem('horizon.session')!).token).toBe('sess')
     await api.runPipeline()
-    await api.sources()
+    await api.stats()
     const [write, read] = calls.slice(-2)
     expect(auth(write)).toBe('Bearer sess')
     expect(auth(read)).toBeUndefined()
@@ -83,6 +83,19 @@ describe('admin session', () => {
     const a = useAdmin()
     await a.init()
     expect(a.status).toBe('in')
+  })
+
+  it('sends the session on the admin reads (sources, settings, metrics)', async () => {
+    const calls = mockFetch(api401unless('sess'))
+    const a = useAdmin()
+    await a.init()
+    await a.login('joao', 'right')
+    await api.sources()
+    await api.settings()
+    await api.metrics(14)
+    const reads = calls.slice(-3)
+    expect(reads.map((c) => c.url)).toEqual(['/api/sources', '/api/settings', '/api/metrics?days=14'])
+    expect(reads.map(auth)).toEqual(['Bearer sess', 'Bearer sess', 'Bearer sess'])
   })
 
   it('logs out when a write answers 401', async () => {
