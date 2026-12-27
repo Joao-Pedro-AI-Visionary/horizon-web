@@ -35,16 +35,16 @@ export class ApiError extends Error {
 const BASE = String(import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
 // Session token of the logged-in admin (POST /api/auth/login), sent with
-// every write call. It comes from the login form, never from the build.
+// every write call and admin read. It comes from the login form, never from the build.
 let adminToken = ''
 let onUnauthorized: (() => void) | null = null
 
-/** setAdminToken sets the bearer session token sent with every write call. */
+/** setAdminToken sets the bearer session token sent with writes and admin reads. */
 export function setAdminToken(token: string) {
   adminToken = token.trim()
 }
 
-/** setUnauthorizedHandler is called when a write call answers 401. */
+/** setUnauthorizedHandler is called when an authenticated call answers 401. */
 export function setUnauthorizedHandler(fn: (() => void) | null) {
   onUnauthorized = fn
 }
@@ -124,15 +124,15 @@ export const api = {
   digestMarkdownUrl: (date: string) => `${BASE}/api/digests/${encodeURIComponent(date)}?format=md`,
   generateDigest: (date?: string) => request<Digest>('POST', '/api/digests/generate', date ? { date } : undefined),
   stats: () => request<PublicStats>('GET', '/api/stats'),
-  sources: () => request<{ sources: Source[] | null }>('GET', '/api/sources'),
+  sources: () => request<{ sources: Source[] | null }>('GET', '/api/sources', undefined, undefined, true),
   createSource: (in_: SourceInput) => request<Source>('POST', '/api/sources', in_),
   updateSource: (id: number, in_: SourceInput) => request<Source>('PATCH', `/api/sources/${id}`, in_),
   deleteSource: (id: number) => request<void>('DELETE', `/api/sources/${id}`),
   fetchSource: (id: number) => request<CollectReport>('POST', `/api/sources/${id}/fetch`),
   runPipeline: () => request<CollectReport>('POST', '/api/pipeline/run'),
-  settings: () => request<Settings>('GET', '/api/settings'),
+  settings: () => request<Settings>('GET', '/api/settings', undefined, undefined, true),
   saveSettings: (s: Settings) => request<Settings>('PUT', '/api/settings', s),
-  metrics: (days: number) => request<Metrics>('GET', `/api/metrics${query({ days })}`),
+  metrics: (days: number) => request<Metrics>('GET', `/api/metrics${query({ days })}`, undefined, undefined, true),
   health: () => request<Record<string, string>>('GET', '/healthz'),
   /** authStatus (public): how writes work on this API. */
   authStatus: () => request<{ mode: 'open' | 'login' | 'token' | 'disabled' }>('GET', '/api/auth'),
