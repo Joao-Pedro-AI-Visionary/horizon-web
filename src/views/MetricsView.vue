@@ -113,7 +113,7 @@ const statusLabel: Record<string, string> = { raw: 'aguardando nota', scored: 'c
         <div v-reveal="3" class="min-w-0 border-l border-line py-6 pl-4 max-lg:border-t md:pl-6" data-testid="kpi-tokens">
           <dt class="eyebrow">Tokens</dt>
           <dd class="kpi-num mt-2 text-4xl font-bold md:text-6xl" :title="fmtNumber(m.tokens.total_tokens)"><CountUp :value="m.tokens.total_tokens" :format="fmtCompact" /></dd>
-          <dd class="mt-1 text-xs text-muted">{{ fmtNumber(m.tokens.calls) }} chamadas ao Ollama</dd>
+          <dd class="mt-1 text-xs text-muted">{{ fmtNumber(m.tokens.calls) }} chamadas à IA</dd>
         </div>
       </dl>
 
@@ -230,7 +230,7 @@ const statusLabel: Record<string, string> = { raw: 'aguardando nota', scored: 'c
             </div>
             <p class="font-mono text-xs text-muted">prompt {{ fmtNumber(m.tokens.prompt_tokens) }} · resposta {{ fmtNumber(m.tokens.completion_tokens) }}</p>
           </div>
-          <p class="mb-4 text-sm text-muted">Ollama local — custo em tokens, não em dinheiro. <span v-if="models.length">Modelos: {{ models.join(', ') }}.</span></p>
+          <p class="mb-4 text-sm text-muted">Tokens usados pelos modelos de IA. <span v-if="models.length">Modelos: {{ models.join(', ') }}.</span></p>
           <BarChart
             title="Tokens por dia, LLM e embeddings"
             :labels="tokenDays.keys.map(shortDay)"
